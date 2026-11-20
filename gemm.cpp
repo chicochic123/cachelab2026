@@ -44,6 +44,7 @@ void gemm_case0(ptr_reg A, ptr_reg B, ptr_reg C, ptr_reg buffer)
 #define n case1_n
 #define p case1_p
 
+/*
 void gemm_case1(ptr_reg A, ptr_reg B, ptr_reg C, ptr_reg buffer)
 {
   /*
@@ -197,8 +198,9 @@ void gemm_case1(ptr_reg A, ptr_reg B, ptr_reg C, ptr_reg buffer)
     }
   }
     */
-
   
+
+  /*
   // ijk 寄存器分块为 4*4
   //  case1 │   OK   │        496 │     2304 │    9744 │  8.2438 
   for (reg i = 0; i < m; i+=4) {
@@ -347,7 +349,179 @@ void gemm_case1(ptr_reg A, ptr_reg B, ptr_reg C, ptr_reg buffer)
     }
   }
     */
+    /*
 }
+    */
+
+void gemm_case1(ptr_reg A, ptr_reg B, ptr_reg C, ptr_reg buffer)
+{
+  // 前 12 行：6 x 4 分块
+  for (reg i = 0; i < 12; i += 6) {
+    for (reg j = 0; j < 16; j += 4) {
+      reg c0 = 0, c1 = 0, c2 = 0, c3 = 0;
+      reg c4 = 0, c5 = 0, c6 = 0, c7 = 0;
+      reg c8 = 0, c9 = 0, c10 = 0, c11 = 0;
+      reg c12 = 0, c13 = 0, c14 = 0, c15 = 0;
+      reg c16 = 0, c17 = 0, c18 = 0, c19 = 0;
+      reg c20 = 0, c21 = 0, c22 = 0, c23 = 0;
+
+      for (reg k = 0; k < 16; ++k) {
+        reg b0 = B[k * 16 + j];
+        reg b1 = B[k * 16 + j + 1];
+        reg b2 = B[k * 16 + j + 2];
+        reg b3 = B[k * 16 + j + 3];
+
+        {
+          reg a = A[i * 16 + k];
+          c0 += a * b0;
+          c1 += a * b1;
+          c2 += a * b2;
+          c3 += a * b3;
+        }
+
+        {
+          reg a = A[(i + 1) * 16 + k];
+          c4 += a * b0;
+          c5 += a * b1;
+          c6 += a * b2;
+          c7 += a * b3;
+        }
+
+        {
+          reg a = A[(i + 2) * 16 + k];
+          c8 += a * b0;
+          c9 += a * b1;
+          c10 += a * b2;
+          c11 += a * b3;
+        }
+
+        {
+          reg a = A[(i + 3) * 16 + k];
+          c12 += a * b0;
+          c13 += a * b1;
+          c14 += a * b2;
+          c15 += a * b3;
+        }
+
+        {
+          reg a = A[(i + 4) * 16 + k];
+          c16 += a * b0;
+          c17 += a * b1;
+          c18 += a * b2;
+          c19 += a * b3;
+        }
+
+        {
+          reg a = A[(i + 5) * 16 + k];
+          c20 += a * b0;
+          c21 += a * b1;
+          c22 += a * b2;
+          c23 += a * b3;
+        }
+      }
+
+      C[i * 16 + j] = c0;
+      C[i * 16 + j + 1] = c1;
+      C[i * 16 + j + 2] = c2;
+      C[i * 16 + j + 3] = c3;
+
+      C[(i + 1) * 16 + j] = c4;
+      C[(i + 1) * 16 + j + 1] = c5;
+      C[(i + 1) * 16 + j + 2] = c6;
+      C[(i + 1) * 16 + j + 3] = c7;
+
+      C[(i + 2) * 16 + j] = c8;
+      C[(i + 2) * 16 + j + 1] = c9;
+      C[(i + 2) * 16 + j + 2] = c10;
+      C[(i + 2) * 16 + j + 3] = c11;
+
+      C[(i + 3) * 16 + j] = c12;
+      C[(i + 3) * 16 + j + 1] = c13;
+      C[(i + 3) * 16 + j + 2] = c14;
+      C[(i + 3) * 16 + j + 3] = c15;
+
+      C[(i + 4) * 16 + j] = c16;
+      C[(i + 4) * 16 + j + 1] = c17;
+      C[(i + 4) * 16 + j + 2] = c18;
+      C[(i + 4) * 16 + j + 3] = c19;
+
+      C[(i + 5) * 16 + j] = c20;
+      C[(i + 5) * 16 + j + 1] = c21;
+      C[(i + 5) * 16 + j + 2] = c22;
+      C[(i + 5) * 16 + j + 3] = c23;
+    }
+  }
+
+  // 最后 4 行：4 x 4 分块
+  for (reg i = 12; i < 16; i += 4) {
+    for (reg j = 0; j < 16; j += 4) {
+      reg c0 = 0, c1 = 0, c2 = 0, c3 = 0;
+      reg c4 = 0, c5 = 0, c6 = 0, c7 = 0;
+      reg c8 = 0, c9 = 0, c10 = 0, c11 = 0;
+      reg c12 = 0, c13 = 0, c14 = 0, c15 = 0;
+
+      for (reg k = 0; k < 16; ++k) {
+        reg b0 = B[k * 16 + j];
+        reg b1 = B[k * 16 + j + 1];
+        reg b2 = B[k * 16 + j + 2];
+        reg b3 = B[k * 16 + j + 3];
+
+        {
+          reg a = A[i * 16 + k];
+          c0 += a * b0;
+          c1 += a * b1;
+          c2 += a * b2;
+          c3 += a * b3;
+        }
+
+        {
+          reg a = A[(i + 1) * 16 + k];
+          c4 += a * b0;
+          c5 += a * b1;
+          c6 += a * b2;
+          c7 += a * b3;
+        }
+
+        {
+          reg a = A[(i + 2) * 16 + k];
+          c8 += a * b0;
+          c9 += a * b1;
+          c10 += a * b2;
+          c11 += a * b3;
+        }
+
+        {
+          reg a = A[(i + 3) * 16 + k];
+          c12 += a * b0;
+          c13 += a * b1;
+          c14 += a * b2;
+          c15 += a * b3;
+        }
+      }
+
+      C[i * 16 + j] = c0;
+      C[i * 16 + j + 1] = c1;
+      C[i * 16 + j + 2] = c2;
+      C[i * 16 + j + 3] = c3;
+
+      C[(i + 1) * 16 + j] = c4;
+      C[(i + 1) * 16 + j + 1] = c5;
+      C[(i + 1) * 16 + j + 2] = c6;
+      C[(i + 1) * 16 + j + 3] = c7;
+
+      C[(i + 2) * 16 + j] = c8;
+      C[(i + 2) * 16 + j + 1] = c9;
+      C[(i + 2) * 16 + j + 2] = c10;
+      C[(i + 2) * 16 + j + 3] = c11;
+
+      C[(i + 3) * 16 + j] = c12;
+      C[(i + 3) * 16 + j + 1] = c13;
+      C[(i + 3) * 16 + j + 2] = c14;
+      C[(i + 3) * 16 + j + 3] = c15;
+    }
+  }
+}
+
 
 #undef m
 #undef n
@@ -902,7 +1076,7 @@ void gemm_case3(ptr_reg A, ptr_reg B, ptr_reg C, ptr_reg buffer)
 }
   */
 
-
+/*
 void gemm_case3(ptr_reg A, ptr_reg B, ptr_reg C, ptr_reg buffer)
 {
   // 第一部分：前 24 列，3×6 寄存器分块
@@ -1066,7 +1240,283 @@ void gemm_case3(ptr_reg A, ptr_reg B, ptr_reg C, ptr_reg buffer)
     }
   }
 }
+*/
 
+void gemm_case3(ptr_reg A, ptr_reg B, ptr_reg C, ptr_reg buffer)
+{
+  // 主区域：24 x 24，按 6 x 4 分块
+  for (reg i = 0; i < 24; i += 6) {
+    for (reg j = 0; j < 24; j += 4) {
+      reg c0 = 0, c1 = 0, c2 = 0, c3 = 0;
+      reg c4 = 0, c5 = 0, c6 = 0, c7 = 0;
+      reg c8 = 0, c9 = 0, c10 = 0, c11 = 0;
+      reg c12 = 0, c13 = 0, c14 = 0, c15 = 0;
+      reg c16 = 0, c17 = 0, c18 = 0, c19 = 0;
+      reg c20 = 0, c21 = 0, c22 = 0, c23 = 0;
+
+      for (reg k = 0; k < n; ++k) {
+        reg b0 = B[k * p + j];
+        reg b1 = B[k * p + j + 1];
+        reg b2 = B[k * p + j + 2];
+        reg b3 = B[k * p + j + 3];
+
+        {
+          reg a = A[i * n + k];
+          c0 += a * b0;
+          c1 += a * b1;
+          c2 += a * b2;
+          c3 += a * b3;
+        }
+
+        {
+          reg a = A[(i + 1) * n + k];
+          c4 += a * b0;
+          c5 += a * b1;
+          c6 += a * b2;
+          c7 += a * b3;
+        }
+
+        {
+          reg a = A[(i + 2) * n + k];
+          c8 += a * b0;
+          c9 += a * b1;
+          c10 += a * b2;
+          c11 += a * b3;
+        }
+
+        {
+          reg a = A[(i + 3) * n + k];
+          c12 += a * b0;
+          c13 += a * b1;
+          c14 += a * b2;
+          c15 += a * b3;
+        }
+
+        {
+          reg a = A[(i + 4) * n + k];
+          c16 += a * b0;
+          c17 += a * b1;
+          c18 += a * b2;
+          c19 += a * b3;
+        }
+
+        {
+          reg a = A[(i + 5) * n + k];
+          c20 += a * b0;
+          c21 += a * b1;
+          c22 += a * b2;
+          c23 += a * b3;
+        }
+      }
+
+      C[i * p + j] = c0;
+      C[i * p + j + 1] = c1;
+      C[i * p + j + 2] = c2;
+      C[i * p + j + 3] = c3;
+
+      C[(i + 1) * p + j] = c4;
+      C[(i + 1) * p + j + 1] = c5;
+      C[(i + 1) * p + j + 2] = c6;
+      C[(i + 1) * p + j + 3] = c7;
+
+      C[(i + 2) * p + j] = c8;
+      C[(i + 2) * p + j + 1] = c9;
+      C[(i + 2) * p + j + 2] = c10;
+      C[(i + 2) * p + j + 3] = c11;
+
+      C[(i + 3) * p + j] = c12;
+      C[(i + 3) * p + j + 1] = c13;
+      C[(i + 3) * p + j + 2] = c14;
+      C[(i + 3) * p + j + 3] = c15;
+
+      C[(i + 4) * p + j] = c16;
+      C[(i + 4) * p + j + 1] = c17;
+      C[(i + 4) * p + j + 2] = c18;
+      C[(i + 4) * p + j + 3] = c19;
+
+      C[(i + 5) * p + j] = c20;
+      C[(i + 5) * p + j + 1] = c21;
+      C[(i + 5) * p + j + 2] = c22;
+      C[(i + 5) * p + j + 3] = c23;
+    }
+
+    // 右侧边界：24 x 3，按 6 x 3 分块
+    for (reg j = 24; j < 27; j += 3) {
+      reg c0 = 0, c1 = 0, c2 = 0, c3 = 0, c4 = 0, c5 = 0;
+      reg c6 = 0, c7 = 0, c8 = 0, c9 = 0, c10 = 0, c11 = 0;
+      reg c12 = 0, c13 = 0, c14 = 0, c15 = 0, c16 = 0, c17 = 0;
+
+      for (reg k = 0; k < n; ++k) {
+        reg b0 = B[k * p + j];
+        reg b1 = B[k * p + j + 1];
+        reg b2 = B[k * p + j + 2];
+
+        {
+          reg a = A[i * n + k];
+          c0 += a * b0;
+          c1 += a * b1;
+          c2 += a * b2;
+        }
+
+        {
+          reg a = A[(i + 1) * n + k];
+          c3 += a * b0;
+          c4 += a * b1;
+          c5 += a * b2;
+        }
+
+        {
+          reg a = A[(i + 2) * n + k];
+          c6 += a * b0;
+          c7 += a * b1;
+          c8 += a * b2;
+        }
+
+        {
+          reg a = A[(i + 3) * n + k];
+          c9 += a * b0;
+          c10 += a * b1;
+          c11 += a * b2;
+        }
+
+        {
+          reg a = A[(i + 4) * n + k];
+          c12 += a * b0;
+          c13 += a * b1;
+          c14 += a * b2;
+        }
+
+        {
+          reg a = A[(i + 5) * n + k];
+          c15 += a * b0;
+          c16 += a * b1;
+          c17 += a * b2;
+        }
+      }
+
+      C[i * p + j] = c0;
+      C[i * p + j + 1] = c1;
+      C[i * p + j + 2] = c2;
+
+      C[(i + 1) * p + j] = c3;
+      C[(i + 1) * p + j + 1] = c4;
+      C[(i + 1) * p + j + 2] = c5;
+
+      C[(i + 2) * p + j] = c6;
+      C[(i + 2) * p + j + 1] = c7;
+      C[(i + 2) * p + j + 2] = c8;
+
+      C[(i + 3) * p + j] = c9;
+      C[(i + 3) * p + j + 1] = c10;
+      C[(i + 3) * p + j + 2] = c11;
+
+      C[(i + 4) * p + j] = c12;
+      C[(i + 4) * p + j + 1] = c13;
+      C[(i + 4) * p + j + 2] = c14;
+
+      C[(i + 5) * p + j] = c15;
+      C[(i + 5) * p + j + 1] = c16;
+      C[(i + 5) * p + j + 2] = c17;
+    }
+  }
+
+  // 下方边界：3 x 27
+  for (reg i = 24; i < 27; i += 3) {
+    // 下方左侧：3 x 24
+    for (reg j = 0; j < 24; j += 4) {
+      reg c0 = 0, c1 = 0, c2 = 0, c3 = 0;
+      reg c4 = 0, c5 = 0, c6 = 0, c7 = 0;
+      reg c8 = 0, c9 = 0, c10 = 0, c11 = 0;
+
+      for (reg k = 0; k < n; ++k) {
+        reg b0 = B[k * p + j];
+        reg b1 = B[k * p + j + 1];
+        reg b2 = B[k * p + j + 2];
+        reg b3 = B[k * p + j + 3];
+
+        {
+          reg a = A[i * n + k];
+          c0 += a * b0;
+          c1 += a * b1;
+          c2 += a * b2;
+          c3 += a * b3;
+        }
+
+        {
+          reg a = A[(i + 1) * n + k];
+          c4 += a * b0;
+          c5 += a * b1;
+          c6 += a * b2;
+          c7 += a * b3;
+        }
+
+        {
+          reg a = A[(i + 2) * n + k];
+          c8 += a * b0;
+          c9 += a * b1;
+          c10 += a * b2;
+          c11 += a * b3;
+        }
+      }
+
+      C[i * p + j] = c0;
+      C[i * p + j + 1] = c1;
+      C[i * p + j + 2] = c2;
+      C[i * p + j + 3] = c3;
+
+      C[(i + 1) * p + j] = c4;
+      C[(i + 1) * p + j + 1] = c5;
+      C[(i + 1) * p + j + 2] = c6;
+      C[(i + 1) * p + j + 3] = c7;
+
+      C[(i + 2) * p + j] = c8;
+      C[(i + 2) * p + j + 1] = c9;
+      C[(i + 2) * p + j + 2] = c10;
+      C[(i + 2) * p + j + 3] = c11;
+    }
+
+    // 右下角：3 x 3
+    for (reg j = 24; j < 27; j += 3) {
+      reg c0 = 0, c1 = 0, c2 = 0;
+      reg c3 = 0, c4 = 0, c5 = 0;
+      reg c6 = 0, c7 = 0, c8 = 0;
+
+      for (reg k = 0; k < n; ++k) {
+        reg a0 = A[i * n + k];
+        reg a1 = A[(i + 1) * n + k];
+        reg a2 = A[(i + 2) * n + k];
+
+        reg b0 = B[k * p + j];
+        reg b1 = B[k * p + j + 1];
+        reg b2 = B[k * p + j + 2];
+
+        c0 += a0 * b0;
+        c1 += a0 * b1;
+        c2 += a0 * b2;
+
+        c3 += a1 * b0;
+        c4 += a1 * b1;
+        c5 += a1 * b2;
+
+        c6 += a2 * b0;
+        c7 += a2 * b1;
+        c8 += a2 * b2;
+      }
+
+      C[i * p + j] = c0;
+      C[i * p + j + 1] = c1;
+      C[i * p + j + 2] = c2;
+
+      C[(i + 1) * p + j] = c3;
+      C[(i + 1) * p + j + 1] = c4;
+      C[(i + 1) * p + j + 2] = c5;
+
+      C[(i + 2) * p + j] = c6;
+      C[(i + 2) * p + j + 1] = c7;
+      C[(i + 2) * p + j + 2] = c8;
+    }
+  }
+}
 
 
 
